@@ -104,12 +104,16 @@ notifications.dart   → Module-level notifications plugin + init/show helpers (
 
 ## Gotchas
 
+- **jj/git colocated repo**: This repo is Jujutsu (`jj`) colocated with git (a `.jj/` repo sits beside `.git`). The working copy is auto-snapshotted into an anonymous jj change on every command; on the git side this shows up as detached HEAD / "not currently on any branch" / an empty change atop the last described one — that is normal. Prefer `jj describe`/`jj` workflows for commits (see the core-commands skill); don't worry that `git status` looks odd.
 - **Generated code**: Never edit `lib/data/api/`. Regenerate via `./tooling/generate_api.sh`. The only hand-authored file in that tree is `.openapi-generator-ignore`.
 - **No Android support**: Platform directories are `ios/`, `macos/`, and `web/` — there is no `android/` folder. The pubspec has `flutter_launcher_icons` configured for iOS/macOS/Web/Windows but not Android.
 - **State is ephemeral**: No local persistence. Timer state lives in `TimerBloc`'s in-memory state; it is lost on hot restart or app close.
 - **Single notification ID**: `notifications.show()` always uses `id: 0`, so each new notification replaces the previous one.
 - **Debug print in notifications**: `notifications.dart` uses `print()` for debug logging (initialization status, errors). These would trigger the `avoid_print` lint if enabled — it is not.
 - **Timer ticker is a `StreamSubscription`**: `TimerBloc` cancels its ticker `StreamSubscription` on `close()` and on every `_startTicker` call. Tests that pump multiple `TimerStarted` events don't leak subscriptions.
+- **Timer durations**: work = 20 min, short break = 5 min, long break = 30 min (`lib/domain/models/timer_mode.dart`). No user-adjustable durations yet.
+- **macOS sandbox blocks outbound HTTP**: both `macos/Runner/DebugProfile.entitlements` and `Release.entitlements` must contain `<key>com.apple.security.network.client</key><true/>` — without it the sandbox silently drops outgoing sockets (only the inbound `network.server` entitlement for debug tooling is there by default). See `docs/issues/48.md`. No ATS/Info.plist change is needed for localhost.
+- **Lint scope**: `analysis_options.yaml` excludes `lib/data/api/**` from the analyzer; `avoid_print` is not enabled.
 - **NotesScreen is a `StatelessWidget`** (converted in #41): it no longer dispatches `NotesFetchRequested` from `initState` — `NotesBloc` self-dispatches the fetch from its constructor (after all `on<Event>` handlers are registered, including `NoteCreated` and `NoteDeleted`), so no view primes it. Note deletion is view-initiated: swiping a row's `Dismissible` dispatches `NoteDeleted(id)`, which the BLoC forwards to `NotesRepository.deleteNote`. The push from `TimerScreen` is a plain `CupertinoPageRoute`, not a named route — there is no router in this app.
 
 ## Project Structure Conventions
@@ -126,7 +130,7 @@ notifications.dart   → Module-level notifications plugin + init/show helpers (
 - Dependency wiring lives in `lib/di.dart` (`AppDeps`)
 - No routing, no service locator — `MultiRepositoryProvider` + `MultiBlocProvider` in `main.dart`
 - Icon asset: `assets/icon/icon.png` (source) → generated via `flutter_launcher_icons`
-- Implementation plans live in `docs/plans/` (timestamped Markdown, one per feature/PR)
+- Implementation plans live in `docs/plans/` (timestamped Markdown, one per feature/PR); issue writeups live in `docs/issues/` (e.g. `48.md`) — check for known platform pitfalls before debugging network/entitlement problems
 
 ## Generated API Client (`lib/data/api/`)
 
