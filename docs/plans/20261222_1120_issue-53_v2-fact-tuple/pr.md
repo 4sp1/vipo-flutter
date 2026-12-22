@@ -57,7 +57,6 @@ inspection sweep.
 - Nothing consumes the tuple yet: no BLoC, SSE stream wiring, or UI
   renders server truth; the fact-tuple plumbing is a prerequisite, not
   the feature. Consumption is the next PR in the #53 series.
-- Commit granularity deviates slightly from the plan (regeneration and
-  models share one commit because jj snapshotted them into the same
-  working copy; `jj split` is disallowed in this workflow) — see
-  `deviations.md`.
+- Commit granularity deviates from the plan (client regeneration and the
+  new domain models share one commit because generation ran while the
+  model work was already in the working copy) — see `deviations.md`.
