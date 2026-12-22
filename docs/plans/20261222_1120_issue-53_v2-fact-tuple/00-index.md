@@ -4,8 +4,8 @@
 
 Sub-plans (execution order):
 
-- [ ] 01-spec-vendor — vendor the 2.0.0 OpenAPI snapshot from 4sp1/vipo-go and regenerate the API client
-- [ ] 02-fact-tuple — `FactTuple`/`TimerStatus` domain model + API↔domain mapper, round-trip tested
+- [x] 01-spec-vendor — vendor the 2.0.0 OpenAPI snapshot from 4sp1/vipo-go and regenerate the API client
+- [x] 02-fact-tuple — `FactTuple`/`TimerStatus` domain model + API↔domain mapper, round-trip tested
 
 Concurrent-eligible batches: none — `02` imports generated `TimerState`/`TimerStatus`, so it strictly follows `01`.
 
