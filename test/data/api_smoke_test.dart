@@ -33,4 +33,8 @@ void main() {
     final client = buildApiClient();
     expect(client, isA<VipoApi>());
   });
+
+  test('exposes the v2 TimerApi', () {
+    expect(buildApiClient().getTimerApi(), isNotNull);
+  });
 }
