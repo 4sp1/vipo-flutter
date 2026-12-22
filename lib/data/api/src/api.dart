@@ -10,6 +10,7 @@ import 'package:vipo/data/api/src/auth/bearer_auth.dart';
 import 'package:vipo/data/api/src/auth/oauth.dart';
 import 'package:vipo/data/api/src/api/logs_api.dart';
 import 'package:vipo/data/api/src/api/notes_api.dart';
+import 'package:vipo/data/api/src/api/timer_api.dart';
 
 class VipoApi {
   static const String basePath = r'http://localhost:8080';
@@ -112,5 +113,11 @@ class VipoApi {
   /// by doing that all interceptors will not be executed
   NotesApi getNotesApi() {
     return NotesApi(dio);
+  }
+
+  /// Get TimerApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  TimerApi getTimerApi() {
+    return TimerApi(dio);
   }
 }

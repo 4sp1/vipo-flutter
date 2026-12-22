@@ -6,6 +6,9 @@ import 'package:vipo/data/api/src/model/log_entry.dart';
 import 'package:vipo/data/api/src/model/log_entry_list.dart';
 import 'package:vipo/data/api/src/model/note.dart';
 import 'package:vipo/data/api/src/model/note_list.dart';
+import 'package:vipo/data/api/src/model/timer_pause_interval.dart';
+import 'package:vipo/data/api/src/model/timer_start_request.dart';
+import 'package:vipo/data/api/src/model/timer_state.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
@@ -43,6 +46,15 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'NoteList':
           return NoteList.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PomodoroState':
+          
+          
+        case 'TimerPauseInterval':
+          return TimerPauseInterval.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TimerStartRequest':
+          return TimerStartRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TimerState':
+          return TimerState.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TimerStatus':
           
           
         default:
