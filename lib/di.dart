@@ -36,7 +36,7 @@ class AppDeps {
     final logsApi = api.LogsApi(dio);
     final notesApi = api.NotesApi(dio);
 
-    _logsService = LogsService(logsApi);
+    _logsService = LogsService(logsApi, dio);
     _notesService = NotesService(notesApi);
 
     _logsRepository = LogsRepository(_logsService);
