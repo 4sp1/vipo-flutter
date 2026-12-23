@@ -8,6 +8,7 @@ import 'package:vipo/domain/models/note.dart';
 import 'package:vipo/domain/result.dart';
 import 'package:vipo/repositories/logs_repository.dart';
 import 'package:vipo/repositories/notes_repository.dart';
+import 'package:vipo/repositories/timer_repository.dart';
 
 class _MockNotesRepository extends Mock implements NotesRepository {}
 
@@ -40,6 +41,14 @@ void main() {
       expect(deps.logsBloc, isA<LogsBloc>());
       expect(deps.timerBloc, isA<TimerBloc>());
       expect(deps.notesBloc, isA<NotesBloc>());
+    });
+
+    test('exposes TimerRepository instance', () {
+      expect(deps.timerRepository, isA<TimerRepository>());
+    });
+
+    test('timer repository stays idle until someone calls start()', () {
+      expect(deps.timerRepository.isStalenessTimerRunning, isFalse);
     });
   });
 }
