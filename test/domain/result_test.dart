@@ -68,6 +68,11 @@ void main() {
       expect(const NoteRetrievalFailure('cannot get').toString(),
           'NoteRetrievalFailure: cannot get');
     });
+    test('TimerRetrievalFailure carries its message and prints it', () {
+      const failure = TimerRetrievalFailure('stream poll failed');
+      expect(failure.message, 'stream poll failed');
+      expect(failure.toString(), 'TimerRetrievalFailure: stream poll failed');
+    });
   });
 
   group('Domain failures are Exceptions', () {
