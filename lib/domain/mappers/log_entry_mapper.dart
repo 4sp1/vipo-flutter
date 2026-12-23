@@ -36,6 +36,17 @@ api.LogAction _toApiLogAction(LogAction a) {
       return api.LogAction.expire;
     case LogAction.select:
       return api.LogAction.select;
+    case LogAction.sessionStarted:
+    case LogAction.sessionPaused:
+    case LogAction.sessionResumed:
+    case LogAction.sessionStopped:
+    case LogAction.sessionCancelled:
+    case LogAction.sessionAnnounced:
+    case LogAction.unknown:
+      throw ArgumentError(
+        'action $a cannot be created via POST /v1/logs: it is v2-recorded '
+        '(or unknown) and upstream LogActionFromDomain rejects it',
+      );
   }
 }
 
@@ -71,6 +82,9 @@ api.LogEntry toApiLogEntry(LogEntry domainEntry) {
 /// Only `action` and `session` are carried over — the server assigns `id`
 /// and `timestamp`, and `payload` is intentionally left `null`. Reuses the
 /// private `_toApiLogAction` helper defined above.
+///
+/// Throws [ArgumentError] for v2 session values and `LogAction.unknown` —
+/// the server records those itself.
 api.CreateLogEntryRequest toCreateLogEntryRequest(LogEntry domainEntry) {
   return api.CreateLogEntryRequest(
     action: _toApiLogAction(domainEntry.action),

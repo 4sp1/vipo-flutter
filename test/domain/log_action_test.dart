@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vipo/domain/models/log_action.dart';
 
 void main() {
-  test('LogAction has exactly six values in spec order', () {
+  test('LogAction has the legacy six, then the v2 session values, then unknown',
+      () {
     expect(LogAction.values.map((e) => e.name).toList(), [
       'start',
       'pause',
@@ -10,6 +11,13 @@ void main() {
       'reset',
       'expire',
       'select',
+      'sessionStarted',
+      'sessionPaused',
+      'sessionResumed',
+      'sessionStopped',
+      'sessionCancelled',
+      'sessionAnnounced',
+      'unknown',
     ]);
   });
 
