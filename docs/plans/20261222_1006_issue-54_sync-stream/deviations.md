@@ -20,3 +20,20 @@ the tests were fixed instead:
    `isNull` plus an added assertion that the frame does emit when a data
    line accompanies the ignored `id:`/`retry:` lines. Test count is
    unchanged (9).
+
+## 02-stream-client
+
+1. LineDecoder test "multi-line data survives a chunk boundary mid-line"
+   expected the second chunk of `e1\ndata: lin` to emit nothing, but the
+   `e1\n` in that chunk already completes `data: line1`; expectations
+   rebalanced across the three chunks (impl unchanged).
+2. TimerStreamService Task 3: the plan's `connect()` awaited the read loop,
+   but every Task 3/4 test `await`s `connect()` expecting it to return once
+   the connection is open. Split the line-forwarding into a fire-and-forget
+   `_forward()` helper, matching the Task 4 rewrite's semantics.
+3. `tokenProvider = tokenProvider` assignment tripped the
+   `prefer_initializing_formals` lint; replaced with the initializing
+   formal `this.tokenProvider` (same default value).
+4. Test: `const FactTuple(..., serverTime: fixedReceipt)` is not a constant
+   expression (`fixedReceipt` is a top-level runtime variable); dropped the
+   `const`.
