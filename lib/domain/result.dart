@@ -90,3 +90,20 @@ class NoteRetrievalFailure implements Exception {
   @override
   String toString() => 'NoteRetrievalFailure: $message';
 }
+
+/// Reading the v2 timer state from the server failed.
+///
+/// `TimerRepository` produces this when the staleness-driven snapshot
+/// poll (`TimerService.getTimerState`, wrapping the generated
+/// `TimerApi.getTimerState`) throws a `DioException` — including `401`
+/// responses, which the contract (§8.4 at `019d4321`) classifies as
+/// reconnectable, never fatal. The repository also emits the failure as a
+/// `TimerSyncFailureEvent` and stays alive; the next breach re-polls.
+class TimerRetrievalFailure implements Exception {
+  const TimerRetrievalFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'TimerRetrievalFailure: $message';
+}
