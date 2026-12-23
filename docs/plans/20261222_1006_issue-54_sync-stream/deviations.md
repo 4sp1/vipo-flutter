@@ -37,3 +37,22 @@ the tests were fixed instead:
 4. Test: `const FactTuple(..., serverTime: fixedReceipt)` is not a constant
    expression (`fixedReceipt` is a top-level runtime variable); dropped the
    `const`.
+
+## 02-stream-client — Task 4 (persistent loop)
+
+1. The plan's read-timeout via `lines.timeout(readTimeout)` deadlocks under
+   `fakeAsync` (done events from the wrapping controller are not delivered
+   when the fake clock advances, so the loop stalls). Replaced with an
+   explicit read-timeout `Timer` re-armed on every received line
+   (`_consume`), same contract semantics (§6/§8.1): reconnect on silence
+   past `readTimeout`, immediate reconnect on close/error, no backoff.
+2. The three timing tests (read timeout, ping reset, disconnect-stops-loop)
+   therefore use real async with a short injected `readTimeout`
+   (`TimerStreamService(readTimeout: ...)` parameter) instead of
+   `fakeAsync` + the production 60 s constant. Connection-count,
+   liveness-window, and reset semantics are verified identically.
+3. The plan's Task 4 service rewrite omitted the
+   `fact_tuple_mapper.dart` import while still calling `toFactTuple`;
+   the import was added.
+4. `dart:async` was missing from the plan's Task 3 test import list
+   (`StreamController`); added.
