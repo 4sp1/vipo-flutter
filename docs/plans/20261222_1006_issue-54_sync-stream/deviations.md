@@ -56,3 +56,12 @@ the tests were fixed instead:
    the import was added.
 4. `dart:async` was missing from the plan's Task 3 test import list
    (`StreamController`); added.
+
+## 02-stream-client — Task 5 (DioTimerStreamTransport)
+
+1. dio 5.x `ResponseBody.stream` is typed `Stream<Uint8List>`, not
+   `Stream<List<int>>`; the test fixture and `_toLines` signature were
+   adjusted accordingly.
+2. The mocktail `captureAny` inside both `when` and `verify` made
+   `.captured` hold two entries (`.captured.single` failed); capturing
+   happens only in `verify` now, with `any()` in `when`.
