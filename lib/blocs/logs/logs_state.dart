@@ -20,11 +20,16 @@ class LogsLoadInProgress extends LogsState {
 }
 
 class LogsLoadSuccess extends LogsState {
-  const LogsLoadSuccess(this.entries);
+  const LogsLoadSuccess(this.entries, {this.excluded = const []});
   final List<LogEntry> entries;
 
+  /// Fetched entries deliberately not rendered: the 7-15 legacy landmine
+  /// band (decodes to `LogAction.unknown`) and, in the future, anything
+  /// else the listing path may filter. Recorded, not dropped silently.
+  final List<LogEntry> excluded;
+
   @override
-  List<Object?> get props => [entries];
+  List<Object?> get props => [entries, excluded];
 }
 
 class LogsLoadFailure extends LogsState {

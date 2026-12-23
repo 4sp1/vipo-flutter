@@ -22,6 +22,21 @@ void main() {
     createdAt: DateTime(2025, 1, 1),
   );
 
+  final landmineEntry = LogEntry(
+    id: '7',
+    pomodoroState: TimerMode.work,
+    action: LogAction.unknown,
+    createdAt: DateTime(2025, 1, 1),
+    rawAction: '7',
+  );
+
+  final sessionEntry = LogEntry(
+    id: '8',
+    pomodoroState: TimerMode.work,
+    action: LogAction.sessionStopped,
+    createdAt: DateTime(2025, 1, 1),
+  );
+
   setUp(() {
     mockLogsRepository = MockLogsRepository();
     registerFallbackValue(testLogEntry);
@@ -81,6 +96,47 @@ void main() {
       seed: () => LogsLoadSuccess([]),
       act: (bloc) => bloc.add(LogCreated(testLogEntry)),
       expect: () => <LogsState>[],
+    );
+
+    blocTest<LogsBloc, LogsState>(
+      'excludes the landmine/unknown band from entries but records it',
+      build: () {
+        when(() => mockLogsRepository.getLogs()).thenAnswer(
+          (_) async =>
+              Result.success([testLogEntry, landmineEntry, sessionEntry]),
+        );
+        return LogsBloc(mockLogsRepository);
+      },
+      act: (bloc) => bloc.add(LogsFetchRequested()),
+      expect: () => [
+        LogsLoadInProgress(),
+        LogsLoadSuccess(
+          [testLogEntry, sessionEntry],
+          excluded: [landmineEntry],
+        ),
+      ],
+    );
+
+    blocTest<LogsBloc, LogsState>(
+      'LogCreated keeps previously excluded entries recorded',
+      build: () {
+        when(() => mockLogsRepository.getLogs()).thenAnswer(
+          (_) async => Result.success([testLogEntry, landmineEntry]),
+        );
+        when(() => mockLogsRepository.createLog(any()))
+            .thenAnswer((_) async => Result.success(sessionEntry));
+        return LogsBloc(mockLogsRepository);
+      },
+      act: (bloc) {
+        bloc.add(LogsFetchRequested());
+        bloc.add(LogCreated(sessionEntry));
+      },
+      expect: () => [
+        LogsLoadInProgress(),
+        LogsLoadSuccess([testLogEntry], excluded: [landmineEntry]),
+        LogsLoadSuccess([testLogEntry, sessionEntry],
+            excluded: [landmineEntry]),
+      ],
     );
   });
 }
