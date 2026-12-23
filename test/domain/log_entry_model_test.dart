@@ -44,6 +44,36 @@ void main() {
     expect(a, isNot(equals(b)));
   });
 
+  test('rawAction is optional, labels the raw wire value, and participates in equality',
+      () {
+    final withoutRaw = LogEntry(
+      id: '1',
+      pomodoroState: TimerMode.work,
+      action: LogAction.start,
+      createdAt: DateTime(2026, 12, 22),
+    );
+    final labeled = LogEntry(
+      id: '1',
+      pomodoroState: TimerMode.work,
+      action: LogAction.unknown,
+      createdAt: DateTime(2026, 12, 22),
+      rawAction: '7',
+    );
+
+    expect(withoutRaw.rawAction, isNull);
+    expect(labeled.rawAction, '7');
+
+    final sameLabeled = LogEntry(
+      id: '1',
+      pomodoroState: TimerMode.work,
+      action: LogAction.unknown,
+      createdAt: DateTime(2026, 12, 22),
+      rawAction: '7',
+    );
+    expect(labeled, equals(sameLabeled));
+    expect(labeled, isNot(equals(withoutRaw)));
+  });
+
   test('toString includes id and action', () {
     final e = make();
     expect(e.toString(), contains('id'));

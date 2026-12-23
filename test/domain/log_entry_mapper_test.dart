@@ -80,9 +80,17 @@ void main() {
       expect(a.payload, isNull);
     });
 
-    test('round-trips all pomodoro states and all actions', () {
+    test('round-trips all pomodoro states and the legacy six actions', () {
+      const legacyActions = [
+        LogAction.start,
+        LogAction.pause,
+        LogAction.resume,
+        LogAction.reset,
+        LogAction.expire,
+        LogAction.select,
+      ];
       for (final mode in TimerMode.values) {
-        for (final action in LogAction.values) {
+        for (final action in legacyActions) {
           final domain = LogEntry(
             id: '7',
             pomodoroState: mode,
@@ -95,6 +103,17 @@ void main() {
           expect(back.action, action);
           expect(back.createdAt, ts);
         }
+      }
+    });
+    test('v2 session actions and unknown cannot be encoded for the wire', () {
+      for (final action in LogAction.values.skip(6)) {
+        final domain = LogEntry(
+          id: '7',
+          pomodoroState: TimerMode.work,
+          action: action,
+          createdAt: ts,
+        );
+        expect(() => toApiLogEntry(domain), throwsArgumentError);
       }
     });
   });
@@ -114,7 +133,15 @@ void main() {
     });
 
     test('round-trips all six LogActions', () {
-      for (final action in LogAction.values) {
+      const legacyActions = [
+        LogAction.start,
+        LogAction.pause,
+        LogAction.resume,
+        LogAction.reset,
+        LogAction.expire,
+        LogAction.select,
+      ];
+      for (final action in legacyActions) {
         final domain = LogEntry(
           id: '7',
           pomodoroState: TimerMode.work,
