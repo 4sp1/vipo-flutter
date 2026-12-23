@@ -65,3 +65,19 @@ the tests were fixed instead:
 2. The mocktail `captureAny` inside both `when` and `verify` made
    `.captured` hold two entries (`.captured.single` failed); capturing
    happens only in `verify` now, with `any()` in `when`.
+
+## 03-staleness-repo — Task 3 (TimerRepository)
+
+1. Same fakeAsync stalling as sub-plan 02: the six staleness tests run
+   real async instead, with short injected cadences
+   (`stalenessCheckInterval: 50 ms`, `stalenessThreshold: 200 ms` in most
+   tests) and a short injected `TimerStreamService.readTimeout` to keep
+   the underlying stream loop quiet. Threshold/interval arithmetic kept
+   strictly inside §8.1 bounds ("> 60 s" in production, scaled in tests).
+2. `repository.start()` is followed by an explicit `await settle()` in the
+   non-fakeAsync tests (the plan relied on fakeAsync microtask draining);
+   every started repository/stream is stopped/disposed to avoid leaked
+   pending timers between tests.
+3. The ping-reset test's trailing wait was trimmed (250 ms → 150 ms):
+   with reset-at-100 ms and threshold 200 ms the poll legitimately fires
+   at 350 ms, so the plan's 60 s-margin comparison would have polled.
