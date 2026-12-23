@@ -5,6 +5,96 @@ import 'package:vipo/domain/models/log_entry.dart';
 import 'package:vipo/domain/models/log_action.dart';
 import 'package:vipo/domain/mappers/pomodoro_state_mapper.dart';
 
+/// UPSTREAM WIRE FACT (4sp1/vipo-go @ 019d4321,
+/// internal/domain/state/log/entry.go):
+/// numeric action codes — legacy start..select = 1..6, value 7 is the
+/// pre-v2 `new_note` landmine (7..15 excluded band), v2 session
+/// lifecycle = 16..21. Never hardcode an observed cadence beyond this.
+LogAction logActionFromWire(Object? raw) {
+  if (raw is String) {
+    switch (raw) {
+      case 'start':
+        return LogAction.start;
+      case 'pause':
+        return LogAction.pause;
+      case 'resume':
+        return LogAction.resume;
+      case 'reset':
+        return LogAction.reset;
+      case 'expire':
+        return LogAction.expire;
+      case 'select':
+        return LogAction.select;
+    }
+  }
+  final code = raw is int ? raw : int.tryParse(raw is String ? raw : '');
+  if (code == null) {
+    return LogAction.unknown;
+  }
+  switch (code) {
+    case 1:
+      return LogAction.start;
+    case 2:
+      return LogAction.pause;
+    case 3:
+      return LogAction.reset;
+    case 4:
+      return LogAction.expire;
+    case 5:
+      return LogAction.resume;
+    case 6:
+      return LogAction.select;
+    case 16:
+      return LogAction.sessionStarted;
+    case 17:
+      return LogAction.sessionPaused;
+    case 18:
+      return LogAction.sessionResumed;
+    case 19:
+      return LogAction.sessionStopped;
+    case 20:
+      return LogAction.sessionCancelled;
+    case 21:
+      return LogAction.sessionAnnounced;
+    default:
+      return LogAction.unknown;
+  }
+}
+
+/// Numeric wire code for a [LogAction], or `null` when it has none
+/// (`unknown`). v2 session values have codes but are not creatable
+/// via POST /v1/logs — the server records them itself.
+int? wireCodeOf(LogAction action) {
+  switch (action) {
+    case LogAction.start:
+      return 1;
+    case LogAction.pause:
+      return 2;
+    case LogAction.reset:
+      return 3;
+    case LogAction.expire:
+      return 4;
+    case LogAction.resume:
+      return 5;
+    case LogAction.select:
+      return 6;
+    case LogAction.sessionStarted:
+      return 16;
+    case LogAction.sessionPaused:
+      return 17;
+    case LogAction.sessionResumed:
+      return 18;
+    case LogAction.sessionStopped:
+      return 19;
+    case LogAction.sessionCancelled:
+      return 20;
+    case LogAction.sessionAnnounced:
+      return 21;
+    case LogAction.unknown:
+      return null;
+  }
+}
+
 LogAction _toDomainLogAction(api.LogAction a) {
   switch (a) {
     case api.LogAction.start:
