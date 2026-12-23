@@ -153,4 +153,40 @@ void main() {
       expect((failure as LogRetrievalFailure).message, contains('503'));
     });
   });
+
+  group('LogsRepository.getLogs carries v2/landmine labels through', () {
+    test('unknown-labeled landmine entry arrives as Result.success unfiltered',
+        () async {
+      final landmine = LogEntry(
+        id: '7',
+        pomodoroState: TimerMode.work,
+        action: LogAction.unknown,
+        createdAt: ts,
+        rawAction: '7',
+      );
+      when(() => mockService.getLogs())
+          .thenAnswer((_) async => [landmine]);
+
+      final result = await repo.getLogs();
+
+      expect(result, isA<Success<List<LogEntry>>>());
+      expect((result as Success<List<LogEntry>>).value, [landmine]);
+    });
+
+    test('v2 session entry arrives as Result.success', () async {
+      final v2Entry = LogEntry(
+        id: '21',
+        pomodoroState: TimerMode.work,
+        action: LogAction.sessionAnnounced,
+        createdAt: ts,
+        rawAction: '21',
+      );
+      when(() => mockService.getLogs())
+          .thenAnswer((_) async => [v2Entry]);
+
+      final result = await repo.getLogs();
+
+      expect((result as Success<List<LogEntry>>).value, [v2Entry]);
+    });
+  });
 }
