@@ -19,8 +19,17 @@ generated code: the domain `LogAction` gains the six v2 session values
 plus an `unknown` label, wire decoding is hand-written to accept legacy
 strings, numeric 1–6, v2 16–21, and label 7–15 (never throw on them),
 `POST /v1/logs` creation stays legacy-six-only mirroring upstream
-`LogActionFromDomain`, and `LogsBloc` keeps the landmine band out of
-rendered history while recording it in state.
+`LogActionFromDomain`, and `LogsBloc` partitions the `LogAction.unknown` band out of rendered
+history while recording it in state (`excluded`).
+
+## Design decision (recorded in `docs/issues/56.md`)
+
+Legacy action 7 (and the whole 7–15 band, plus any unparseable wire
+action) is **labeled** `LogAction.unknown` with the literal wire text
+kept on `LogEntry.rawAction`, never skipped or thrown at the mapper,
+service, or repository layer; only `LogsBloc`'s render-time partition
+excludes it from displayed history. Skipped entries are exclusively the
+ones with unusable `id`/`session`/`timestamp`.
 
 ## Changes
 
@@ -48,7 +57,9 @@ rendered history while recording it in state.
   generated `listLogEntries` (typed decode throws on numeric actions);
   it fetches `GET /v1/logs` plain-text via a constructor-injected
   `Dio` (`limit = 50`, `offset = 0` defaults preserved) and decodes via
-  `logEntryFromRawMap`, skipping malformed entries. `createLog` keeps
+`logEntryFromRawMap`, skipping malformed entries (unusable
+  `id`/`session`/`timestamp` only; a landmine action alone is never
+  skipped). `createLog` keeps
   the generated client. `DioException` propagates untouched.
 - `lib/di.dart`: `LogsService` now receives the existing `Dio`.
 - `lib/blocs/logs/`: `LogsLoadSuccess` gains an `excluded` list;
@@ -79,6 +90,10 @@ generated `lib/data/api/`. Plan acceptance criteria
 (v2 round-trips, landmine 7 labeled at every layer,
 service/repository coverage on `GET /v1/logs`) each map to named test
 files — see sub-plan 02 Task 3.
+
+`docs/issues/56.md` now records the landmine design decision and has
+its three acceptance-criteria checkboxes ticked with the named test
+files (this commit).
 
 ## Deliberately open
 
