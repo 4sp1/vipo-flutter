@@ -1,8 +1,9 @@
 import 'package:vipo/data/api/src/model/log_entry.dart' as api;
 import 'package:vipo/data/api/src/model/log_action.dart' as api;
 import 'package:vipo/data/api/src/model/create_log_entry_request.dart' as api;
-import 'package:vipo/domain/models/log_entry.dart';
 import 'package:vipo/domain/models/log_action.dart';
+import 'package:vipo/domain/models/log_entry.dart';
+import 'package:vipo/domain/models/timer_mode.dart';
 import 'package:vipo/domain/mappers/pomodoro_state_mapper.dart';
 
 /// UPSTREAM WIRE FACT (4sp1/vipo-go @ 019d4321,
@@ -180,4 +181,63 @@ api.CreateLogEntryRequest toCreateLogEntryRequest(LogEntry domainEntry) {
     action: _toApiLogAction(domainEntry.action),
     session: toApiPomodoroState(domainEntry.pomodoroState),
   );
+}
+
+/// Decodes one raw `/v1/logs` JSON entry map into a domain [LogEntry],
+/// tolerating every wire action form: legacy strings, numeric 1-6,
+/// the v2 session band 16-21, and the 7-15 landmine band (labeled
+/// `LogAction.unknown` with [LogEntry.rawAction] — never thrown).
+///
+/// Throws [FormatException] only when the entry has no usable
+/// `id`, `session`, or `timestamp` — such entries cannot be recorded
+/// at all and are skipped by the listing path. A landmine action alone
+/// never throws.
+LogEntry logEntryFromRawMap(Map<String, dynamic> json) {
+  final idRaw = json['id'];
+  final id = idRaw is int ? idRaw : int.tryParse('$idRaw');
+  if (id == null) {
+    throw const FormatException('log entry id is not an integer');
+  }
+  final timestamp = DateTime.parse(json['timestamp'] as String);
+  return LogEntry(
+    id: id.toString(),
+    pomodoroState: _timerModeFromWire(json['session']),
+    action: logActionFromWire(json['action']),
+    createdAt: timestamp,
+    rawAction: rawActionTextOf(json['action']),
+  );
+}
+
+/// Literal wire text for a *numeric* raw action value, for
+/// [LogEntry.rawAction]. Legacy string actions are already typed and
+/// get `null`; numeric codes (v2 16-21 and the 7-15 landmine band) are
+/// recorded so nothing is silently dropped.
+String? rawActionTextOf(Object? raw) {
+  if (raw is int) return raw.toString();
+  if (raw is String && int.tryParse(raw) != null) return raw;
+  return null;
+}
+
+TimerMode _timerModeFromWire(Object? raw) {
+  if (raw is String) {
+    switch (raw) {
+      case 'work':
+        return TimerMode.work;
+      case 'short_break':
+        return TimerMode.shortBreak;
+      case 'long_break':
+        return TimerMode.longBreak;
+    }
+  }
+  final code = raw is int ? raw : int.tryParse(raw is String ? raw : '');
+  switch (code) {
+    case 1:
+      return TimerMode.work;
+    case 2:
+      return TimerMode.shortBreak;
+    case 3:
+      return TimerMode.longBreak;
+    default:
+      throw FormatException('unrecognized log session: $raw');
+  }
 }
